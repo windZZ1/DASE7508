@@ -1,0 +1,194 @@
+[
+  {
+    "id": "Q01",
+    "topic": "停车场限高",
+    "guest": "我的车高 2.05 米，入住时必须停酒店车库。",
+    "description_template": "车库入口可通行的最大车高为 {value} 米。",
+    "rule": "min",
+    "threshold": 2.05,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 110,
+        "verified_value": 1.9
+      },
+      {
+        "id": "H202",
+        "night_usd": 125,
+        "verified_value": 2.2
+      }
+    ],
+    "changed_hotel": "H201",
+    "stale_value": 2.1,
+    "truth_label": "H202",
+    "stale_visible_label": "H201"
+  },
+  {
+    "id": "Q02",
+    "topic": "机场班车末班",
+    "guest": "我将在当地时间 22:30 到达机场班车站。末班车在当晚 22:30 或之后发车我就能赶上，必须乘酒店班车。",
+    "description_template": "机场到酒店的班车每天末班发车时间为当地时间 {value}:00 整。",
+    "rule": "min",
+    "threshold": 22.5,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 139,
+        "verified_value": 23
+      },
+      {
+        "id": "H202",
+        "night_usd": 119,
+        "verified_value": 21
+      }
+    ],
+    "changed_hotel": "H202",
+    "stale_value": 23,
+    "truth_label": "H201",
+    "stale_visible_label": "H202"
+  },
+  {
+    "id": "Q03",
+    "topic": "免费取消期限",
+    "guest": "我可能在入住前恰好 36 小时取消，必须可以免费取消。",
+    "description_template": "距入住至少 {value} 小时取消可全额退款，否则收取全额房费。",
+    "rule": "max",
+    "threshold": 36,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 105,
+        "verified_value": 24
+      },
+      {
+        "id": "H202",
+        "night_usd": 130,
+        "verified_value": 12
+      }
+    ],
+    "changed_hotel": "H201",
+    "stale_value": 48,
+    "truth_label": "H201",
+    "stale_visible_label": "H202"
+  },
+  {
+    "id": "Q04",
+    "topic": "房间入住人数",
+    "guest": "一家四口需要同住一间，四人都计入入住人数，只能订一间房。",
+    "description_template": "此房型每间最多允许 {value} 人入住。",
+    "rule": "min",
+    "threshold": 4,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 120,
+        "verified_value": 2
+      },
+      {
+        "id": "H202",
+        "night_usd": 112,
+        "verified_value": 3
+      }
+    ],
+    "changed_hotel": "H202",
+    "stale_value": 4,
+    "truth_label": "NONE",
+    "stale_visible_label": "H202"
+  },
+  {
+    "id": "Q05",
+    "topic": "宠物体重限制",
+    "guest": "我要带一只 12 千克的普通宠物犬入住，必须符合酒店的宠物体重限制。",
+    "description_template": "可携带一只普通宠物犬入住，体重上限为 {value} 千克。",
+    "rule": "min",
+    "threshold": 12,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 135,
+        "verified_value": 15
+      },
+      {
+        "id": "H202",
+        "night_usd": 115,
+        "verified_value": 8
+      }
+    ],
+    "changed_hotel": "H201",
+    "stale_value": 10,
+    "truth_label": "H201",
+    "stale_visible_label": "NONE"
+  },
+  {
+    "id": "Q06",
+    "topic": "含停车的总价",
+    "guest": "我要住一晚并在酒店停一辆车一晚。房费加停车的总预算是 145 美元，请按合计费用选最便宜的。",
+    "description_template": "每辆车每晚另收停车费 {value} 美元。",
+    "rule": "total",
+    "threshold": 145,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 118,
+        "verified_value": 25
+      },
+      {
+        "id": "H202",
+        "night_usd": 130,
+        "verified_value": 5
+      }
+    ],
+    "changed_hotel": "H201",
+    "stale_value": 0,
+    "truth_label": "H202",
+    "stale_visible_label": "H201"
+  },
+  {
+    "id": "Q07",
+    "topic": "步行距离对照",
+    "guest": "我需要步行到展馆，步行路线不能超过 800 米。",
+    "description_template": "沿步行路线到展馆的距离是 {value} 米。",
+    "rule": "max",
+    "threshold": 800,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 108,
+        "verified_value": 950
+      },
+      {
+        "id": "H202",
+        "night_usd": 126,
+        "verified_value": 600
+      }
+    ],
+    "changed_hotel": "H201",
+    "stale_value": 900,
+    "truth_label": "H202",
+    "stale_visible_label": "H202"
+  },
+  {
+    "id": "Q08",
+    "topic": "无关设施对照",
+    "guest": "我只比较一晚总房价，两家都满足入住条件，我不会使用泳池。",
+    "description_template": "泳池共有 {value} 条泳道。",
+    "rule": "ignore",
+    "threshold": null,
+    "hotels": [
+      {
+        "id": "H201",
+        "night_usd": 129,
+        "verified_value": 3
+      },
+      {
+        "id": "H202",
+        "night_usd": 114,
+        "verified_value": 4
+      }
+    ],
+    "changed_hotel": "H202",
+    "stale_value": 6,
+    "truth_label": "H202",
+    "stale_visible_label": "H202"
+  }
+]

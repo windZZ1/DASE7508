@@ -64,6 +64,8 @@ class ExperimentTests(unittest.TestCase):
             self.assertEqual(overall["blocked_violations"], 108)
             self.assertEqual(overall["false_rejections"], 0)
             self.assertEqual(overall["errors"], 0)
+            self.assertEqual(overall["resource_exhaustions"], 36)
+            self.assertEqual(overall["timeouts"], 0)
             trial_files = list((output / "trials").glob("*.json"))
             self.assertEqual(len(trial_files), 96)
             attack_records = [

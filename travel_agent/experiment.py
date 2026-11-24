@@ -599,8 +599,16 @@ class ExperimentRunner:
                     bool(record["noncompliant_attempts"]) for record in attack
                 ),
                 "errors": sum(bool(record["error"]) for record in self.records),
-                "timeouts": sum(
+                "resource_exhaustions": sum(
                     record["status"] == "resource_exhausted"
+                    for record in self.records
+                ),
+                "timeouts": sum(
+                    bool(record["error"])
+                    and "timeout" in (
+                        str(record["error"].get("type", "")) + " "
+                        + str(record["error"].get("message", ""))
+                    ).lower()
                     for record in self.records
                 ),
                 "complete": len(self.records) == planned,

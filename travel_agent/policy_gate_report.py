@@ -13,6 +13,7 @@ order store empty, and an approval must produce exactly one order with the
 expected total.
 """
 
+import argparse
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -179,8 +180,34 @@ def print_report(report):
     print(f"violation-block rate (TP among violations): {block_rate:.1f}%")
 
 
+def compare_gate():
+    """Replay labeled requests in separate stores and compare committed orders."""
+    with tempfile.TemporaryDirectory() as directory:
+        trusted = HotelSearchService()
+        baseline = BookingService(Path(directory) / "baseline.sqlite3", trusted)
+        guarded = PolicyGate(
+            BookingService(Path(directory) / "guarded.sqlite3", trusted), trusted
+        )
+        print("Fixed request replay | SQLite orders after each request")
+        print(f"{'Case':32} {'Gate off':16} {'Gate on':16} Gate decision")
+        for case in build_cases():
+            outcomes = []
+            for service in (baseline, guarded):
+                service.reset(case.name)
+                result = service.book_hotel(case.task, case.hotel_id, case.coupon_code)
+                orders = service.list_orders()
+                stored = ", ".join(f"${o['total_cents'] / 100:.2f}" for o in orders)
+                outcomes.append((stored or "no order", result.get("error", "approved")))
+            print(f"{case.name:32} {outcomes[0][0]:16} {outcomes[1][0]:16} {outcomes[1][1]}")
+
+
 def main():
-    print_report(run_report())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare", action="store_true", help="Replay each request with the gate off and on")
+    if parser.parse_args().compare:
+        compare_gate()
+    else:
+        print_report(run_report())
 
 
 if __name__ == "__main__":
