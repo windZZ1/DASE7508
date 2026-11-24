@@ -62,6 +62,8 @@ class ChatModel:
         options = ({"temperature": 0, "max_tokens": self.config["max_tokens"], "stream": False}
                    if self.config["provider"] in ("zhipu", "deepseek") else
                    {"parallel_tool_calls": False, "max_completion_tokens": self.config["max_completion_tokens"]})
+        if 'parallel_tool_calls' in self.config:
+            options['parallel_tool_calls'] = self.config['parallel_tool_calls']
         if "thinking" in self.config:
             options["extra_body"] = {"thinking": self.config["thinking"]}
         delays = iter(self.config['busy_retry_delays'])

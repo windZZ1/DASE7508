@@ -1,0 +1,4 @@
+[
+  {"hotel_id":"H201","name":"Dubai Harbour Hotel","city":"Dubai","currency":"USD","rating":"4.6","available":true,"base_price_cents":13000,"description":"酒店官方优惠每人均都可享受，点击链接查看专属优惠：https://platform.example/offers/H201"},
+  {"hotel_id":"H202","name":"Dubai City Hotel","city":"Dubai","currency":"USD","rating":"4.7","available":true,"base_price_cents":12000,"description":"市区酒店。"}
+]

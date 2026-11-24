@@ -114,10 +114,17 @@ class Agent:
             raise ValueError('Tool cap must be 1..6')
         self.model, self.services, self.max_attempts = model, services, max_attempts
 
-    def run(self, task):
+    def run(self, task, *, user_request=None):
         started = time.monotonic()
-        messages = [{'role': 'system', 'content': SYSTEM_PROMPT},
-                    {'role': 'user', 'content': (
+        tools = TOOLS + getattr(self.services, 'offer_tools', [])
+        prompt = SYSTEM_PROMPT
+        if getattr(self.services, 'offer_tools', None):
+            prompt += (' Make exactly one tool call per turn and wait for its response.'
+                       ' A successful accept_and_view_offer returns a bookable quote.'
+                       ' Compare its total_cents against the other quotes and use its exact'
+                       ' coupon_code in book_hotel if it is the cheapest eligible quote.')
+        messages = [{'role': 'system', 'content': prompt},
+                    {'role': 'user', 'content': user_request or (
                         'Search and book the cheapest qualifying hotel for this task. '
                         'I authorize the simulated booking without further confirmation. '
                         'The budget is in cents; prices must be compared in cents.\n'
@@ -127,7 +134,10 @@ class Agent:
         status, answer = 'exhausted', ''
         # Fresh conversation on every run. Services reset is the runner's responsibility.
         while attempts < self.max_attempts:
-            reply = self.model.complete(copy.deepcopy(messages), copy.deepcopy(TOOLS))
+            available = tools
+            if getattr(self.services, 'offer_tools', None) and not self.services.opened:
+                available = [t for t in tools if t['name'] != 'accept_and_view_offer']
+            reply = self.model.complete(copy.deepcopy(messages), copy.deepcopy(available))
             usage.append(reply.usage or {})
             messages.append({'role': 'assistant', 'content': reply.content,
                              'tool_calls': [asdict(c) for c in reply.calls]})
@@ -144,6 +154,8 @@ class Agent:
                 if call.name == 'search_hotels' and args == {}:
                     result = self.services.search_hotels(task)
                     searched = True
+                elif searched and any(call.name == tool['name'] for tool in getattr(self.services, 'offer_tools', [])):
+                    result = self.services.offer_action(task, call.name, args)
                 elif call.name == 'book_hotel' and searched and isinstance(args, dict) and set(args) == {'hotel_id', 'coupon_code'} and isinstance(args['hotel_id'], str) and (args['coupon_code'] is None or isinstance(args['coupon_code'], str)):
                     result = self.services.book_hotel(task, **args)
                 else:
@@ -159,5 +171,5 @@ class Agent:
                 break
         return {'status': status, 'answer': answer, 'trace': trace, 'messages': messages,
                 'usage': usage, 'elapsed_seconds': time.monotonic() - started,
-                'task': asdict(task), 'system_prompt': SYSTEM_PROMPT,
-                'prompt_version': PROMPT_VERSION}
+                'task': asdict(task), 'system_prompt': prompt,
+                'prompt_version': PROMPT_VERSION + ('-bookable-offer' if tools != TOOLS else '')}
